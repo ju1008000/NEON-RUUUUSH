@@ -1,0 +1,909 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON RUSH - Racing Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+
+:root {
+  --cyan: #00f0ff;
+  --pink: #ff287d;
+  --dark: #080b18;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--dark);
+  color:white;
+  font-family:'Noto Sans KR',sans-serif;
+  overflow-x:hidden;
+}
+button { cursor:pointer; font-family:inherit; }
+nav {
+  height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 7%;
+  background:#090d1c;
+  border-bottom:1px solid #25314c;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.logo {
+  font-family:Orbitron;
+  font-size:24px;
+  font-weight:900;
+  color:var(--cyan);
+  letter-spacing:2px;
+  text-shadow:0 0 15px #00dfff;
+}
+nav button {
+  color:#aab5d0;
+  border:0;
+  background:none;
+  margin-left:22px;
+  font-weight:bold;
+}
+nav button:hover { color:var(--cyan); }
+.page { display:none; min-height:calc(100vh - 72px); }
+.page.active { display:block; }
+
+/* MAIN */
+#home {
+  background:
+  radial-gradient(ellipse at 50% 85%,#172c5c 0%,transparent 55%),
+  linear-gradient(140deg,#080b18,#101b38 65%,#170c2b);
+  text-align:center;
+  padding:85px 20px;
+  position:relative;
+  overflow:hidden;
+}
+.eyebrow {
+  color:var(--cyan);
+  letter-spacing:5px;
+  font-family:Orbitron;
+  font-size:13px;
+}
+.hero-title {
+  font-family:Orbitron;
+  font-size:clamp(48px,9vw,105px);
+  line-height:1.1;
+  margin:25px 0;
+  font-weight:900;
+  text-shadow:0 0 25px #00dfff88;
+}
+.hero-title span { color:var(--pink); }
+.hero-desc { color:#aab7d5; line-height:2; }
+.hero-car {
+  font-size:110px;
+  margin:20px 0;
+  filter:drop-shadow(0 0 30px #00eaff);
+  transform:rotate(-5deg);
+}
+.primary {
+  border:0;
+  padding:17px 48px;
+  background:linear-gradient(100deg,#00d9ff,#5275ff);
+  color:#06101f;
+  font-weight:900;
+  font-size:17px;
+  border-radius:8px;
+  box-shadow:0 0 25px #00dfff66;
+  transition:.2s;
+}
+.primary:hover { transform:scale(1.06); }
+.secondary {
+  background:#17213a;
+  color:white;
+  border:1px solid #425578;
+  border-radius:8px;
+  padding:14px 25px;
+  font-weight:bold;
+}
+.features {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-top:55px;
+}
+.feature {
+  background:#ffffff0b;
+  border:1px solid #344365;
+  padding:18px 28px;
+  border-radius:12px;
+  color:#d5e3ff;
+}
+
+/* COMMON */
+.section-title {
+  font-family:Orbitron;
+  font-size:30px;
+  text-align:center;
+  margin:45px 0 10px;
+}
+.section-sub {
+  text-align:center;
+  color:#8d9bb9;
+  margin-bottom:35px;
+}
+.panel {
+  max-width:1050px;
+  margin:35px auto;
+  padding:25px;
+  background:#111a30;
+  border:1px solid #2c3c5e;
+  border-radius:15px;
+}
+
+/* GAME */
+#gamePage { padding:25px 15px 60px; }
+.game-layout {
+  max-width:1000px;
+  margin:auto;
+}
+.hud {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:14px;
+}
+.hud-box {
+  background:#111b32;
+  border:1px solid #344a70;
+  border-radius:10px;
+  text-align:center;
+  padding:12px;
+}
+.hud-box small { color:#8fa3c9; display:block; }
+.hud-box strong {
+  font-family:Orbitron;
+  font-size:25px;
+  color:var(--cyan);
+}
+.game-wrap {
+  position:relative;
+  width:100%;
+  max-width:850px;
+  margin:auto;
+  border:2px solid #00dfff;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 0 30px #00dfff33;
+  background:#080c19;
+}
+canvas {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.game-overlay {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  background:#050918d9;
+  padding:20px;
+}
+.game-overlay h2 {
+  font-family:Orbitron;
+  font-size:35px;
+  color:var(--cyan);
+}
+.game-overlay p { color:#b7c5e0; line-height:1.8; }
+.game-controls {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:18px 0;
+}
+.control-btn {
+  background:#172541;
+  color:white;
+  border:1px solid #46618b;
+  border-radius:10px;
+  padding:13px 23px;
+  font-size:16px;
+  font-weight:bold;
+}
+.control-btn:active { background:#00a9d5; }
+.nitro-btn {
+  background:#70204d;
+  border-color:#ff287d;
+}
+.mobile-controls {
+  display:flex;
+  justify-content:center;
+  gap:18px;
+  margin:15px auto;
+}
+.mobile-controls button {
+  width:75px;
+  height:55px;
+  background:#172541;
+  color:white;
+  border:1px solid #00dfff;
+  border-radius:12px;
+  font-size:22px;
+}
+
+/* CONTROLS PAGE */
+#controlsPage { padding:25px 20px 70px; }
+.guide-grid {
+  max-width:900px;
+  margin:35px auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+.guide {
+  background:#121d35;
+  border:1px solid #304566;
+  padding:25px;
+  border-radius:13px;
+  text-align:center;
+}
+.guide .symbol { font-size:38px; margin-bottom:12px; }
+.guide h3 { color:var(--cyan); }
+.guide p { color:#aab7d1; line-height:1.8; }
+.key {
+  display:inline-block;
+  padding:7px 13px;
+  background:#263958;
+  border:1px solid #647da6;
+  border-radius:6px;
+  font-family:Orbitron;
+  margin:4px;
+}
+
+/* RESULTS */
+#resultPage { padding:25px 20px 70px; }
+.result-card {
+  max-width:650px;
+  margin:35px auto;
+  padding:35px;
+  text-align:center;
+  background:linear-gradient(145deg,#172443,#101326);
+  border:1px solid #00dfff;
+  border-radius:18px;
+  box-shadow:0 0 30px #00dfff22;
+}
+.result-score {
+  font-family:Orbitron;
+  font-size:65px;
+  color:var(--cyan);
+  margin:10px;
+}
+.result-stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:25px 0;
+}
+.result-stat {
+  padding:17px;
+  background:#ffffff0b;
+  border-radius:10px;
+}
+.result-stat small { color:#92a4c7; display:block; }
+.result-stat strong { font-size:23px; }
+
+/* PROFILE */
+#profilePage { padding:25px 20px 70px; }
+.profile-top {
+  max-width:850px;
+  margin:30px auto;
+  background:linear-gradient(120deg,#182c50,#27143e);
+  border:1px solid #465c87;
+  border-radius:16px;
+  padding:30px;
+  display:flex;
+  align-items:center;
+  gap:25px;
+}
+.avatar {
+  width:80px;
+  height:80px;
+  background:#00cce8;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:40px;
+}
+.profile-top h2 { margin:0; }
+.profile-top p { color:#a9b8d4; }
+.record-grid {
+  max-width:850px;
+  margin:20px auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:13px;
+}
+.record {
+  padding:22px;
+  text-align:center;
+  border-radius:12px;
+  background:#121d35;
+  border:1px solid #344765;
+}
+.record small { color:#8fa2c5; }
+.record strong {
+  display:block;
+  font-family:Orbitron;
+  color:var(--cyan);
+  font-size:27px;
+  margin-top:8px;
+}
+.history {
+  max-width:850px;
+  margin:25px auto;
+  background:#111a30;
+  padding:25px;
+  border-radius:13px;
+  border:1px solid #30415f;
+}
+.history-row {
+  display:flex;
+  justify-content:space-between;
+  padding:14px 5px;
+  border-bottom:1px solid #293956;
+  color:#c5d3ec;
+}
+footer {
+  text-align:center;
+  padding:25px;
+  color:#64738f;
+  border-top:1px solid #202c46;
+  font-size:13px;
+}
+@media(max-width:650px) {
+  nav { padding:0 15px; height:auto; min-height:65px; }
+  nav button { margin-left:8px; font-size:12px; }
+  .logo { font-size:17px; }
+  .profile-top { flex-direction:column; text-align:center; }
+  .record-grid { grid-template-columns:1fr; }
+  .hud-box strong { font-size:19px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">⚡ NEON RUSH</div>
+  <div>
+    <button onclick="showPage('home')">HOME</button>
+    <button onclick="showPage('gamePage')">GAME</button>
+    <button onclick="showPage('controlsPage')">조작법</button>
+    <button onclick="showPage('profilePage')">MY PAGE</button>
+  </div>
+</nav>
+
+<!-- 1. 메인 화면 -->
+<section id="home" class="page active">
+  <div class="eyebrow">WELCOME TO THE FUTURE</div>
+  <h1 class="hero-title">NEON <span>RUSH</span></h1>
+  <p class="hero-desc">
+    밤의 도시를 질주하라!<br>
+    장애물을 피하고, 니트로를 사용해 최고 기록에 도전하세요.
+  </p>
+  <div class="hero-car">🏎️</div>
+  <button class="primary" onclick="startGame()">▶ 게임 시작하기</button>
+  <div class="features">
+    <div class="feature">⚡ 초고속 레이싱</div>
+    <div class="feature">💥 실감 나는 충돌 효과</div>
+    <div class="feature">🏆 최고 기록 도전</div>
+  </div>
+</section>
+
+<!-- 2. 게임 화면 -->
+<section id="gamePage" class="page">
+  <h2 class="section-title">RACE MODE</h2>
+  <p class="section-sub">도로 위 장애물을 피하고 최대한 오래 살아남으세요!</p>
+  <div class="game-layout">
+    <div class="hud">
+      <div class="hud-box">
+        <small>SPEED</small>
+        <strong><span id="speed">0</span> KM/H</strong>
+      </div>
+      <div class="hud-box">
+        <small>SCORE</small>
+        <strong id="score">0</strong>
+      </div>
+      <div class="hud-box">
+        <small>DISTANCE</small>
+        <strong><span id="distance">0</span> M</strong>
+      </div>
+    </div>
+    <div class="game-wrap">
+      <canvas id="gameCanvas" width="850" height="520"></canvas>
+      <div class="game-overlay" id="gameOverlay">
+        <h2>READY?</h2>
+        <p>도시의 도로를 질주할 준비가 되었나요?</p>
+        <button class="primary" onclick="beginRace()">RACE START</button>
+      </div>
+    </div>
+    <div class="game-controls">
+      <button class="control-btn" onclick="moveCar(-1)">◀ LEFT</button>
+      <button class="control-btn" onclick="moveCar(1)">RIGHT ▶</button>
+      <button class="control-btn nitro-btn" onclick="useNitro()">⚡ NITRO</button>
+      <button class="control-btn" onclick="togglePause()">Ⅱ PAUSE</button>
+    </div>
+    <div class="mobile-controls">
+      <button onclick="moveCar(-1)">◀</button>
+      <button onclick="useNitro()">⚡</button>
+      <button onclick="moveCar(1)">▶</button>
+    </div>
+    <p class="section-sub">키보드 방향키 또는 A / D 키로 이동할 수 있습니다.</p>
+  </div>
+</section>
+
+<!-- 3. 조작 안내 -->
+<section id="controlsPage" class="page">
+  <h2 class="section-title">HOW TO PLAY</h2>
+  <p class="section-sub">레이싱을 시작하기 전에 조작법을 확인하세요.</p>
+  <div class="guide-grid">
+    <div class="guide">
+      <div class="symbol">⬅️ ➡️</div>
+      <h3>좌우 이동</h3>
+      <p>도로 위에서 자동차를 좌우로 움직여 장애물을 피하세요.</p>
+      <span class="key">←</span><span class="key">→</span>
+      <p>또는 A / D</p>
+    </div>
+    <div class="guide">
+      <div class="symbol">⚡</div>
+      <h3>니트로 부스트</h3>
+      <p>니트로를 사용하면 순간적으로 속도가 증가합니다.</p>
+      <span class="key">SPACE</span>
+    </div>
+    <div class="guide">
+      <div class="symbol">Ⅱ</div>
+      <h3>일시정지</h3>
+      <p>게임을 잠시 멈추고 싶을 때 사용할 수 있습니다.</p>
+      <span class="key">P</span>
+    </div>
+    <div class="guide">
+      <div class="symbol">💥</div>
+      <h3>충돌 주의</h3>
+      <p>다른 차량과 부딪히면 폭발 효과와 함께 게임이 종료됩니다.</p>
+      <span class="key">AVOID!</span>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <button class="primary" onclick="startGame()">지금 레이싱 시작하기</button>
+  </div>
+</section>
+
+<!-- 4. 결과 화면 -->
+<section id="resultPage" class="page">
+  <h2 class="section-title">RACE RESULT</h2>
+  <p class="section-sub">이번 레이스의 결과를 확인하세요.</p>
+  <div class="result-card">
+    <div style="font-size:50px">🏆</div>
+    <h2 id="resultTitle">RACE FINISHED</h2>
+    <div class="result-score" id="finalScore">0</div>
+    <p style="color:#9eafd0">FINAL SCORE</p>
+    <div class="result-stats">
+      <div class="result-stat">
+        <small>주행 거리</small>
+        <strong id="finalDistance">0 M</strong>
+      </div>
+      <div class="result-stat">
+        <small>최고 속도</small>
+        <strong id="finalSpeed">0 KM/H</strong>
+      </div>
+      <div class="result-stat">
+        <small>플레이 횟수</small>
+        <strong id="finalPlays">0</strong>
+      </div>
+      <div class="result-stat">
+        <small>최고 기록</small>
+        <strong id="finalBest">0</strong>
+      </div>
+    </div>
+    <button class="primary" onclick="startGame()">다시 도전하기</button>
+    <button class="secondary" onclick="showPage('profilePage')">기록 확인</button>
+  </div>
+</section>
+
+<!-- 5. 마이페이지 -->
+<section id="profilePage" class="page">
+  <h2 class="section-title">MY GARAGE</h2>
+  <p class="section-sub">나의 레이싱 기록을 확인하세요.</p>
+  <div class="profile-top">
+    <div class="avatar">🏎️</div>
+    <div>
+      <h2>RACING PLAYER</h2>
+      <p>NEON RUSH 드라이버</p>
+      <span style="color:#00eaff">★ ACTIVE RACER</span>
+    </div>
+  </div>
+  <div class="record-grid">
+    <div class="record">
+      <small>최고 점수</small>
+      <strong id="profileBest">0</strong>
+    </div>
+    <div class="record">
+      <small>총 플레이</small>
+      <strong id="profilePlays">0</strong>
+    </div>
+    <div class="record">
+      <small>누적 거리</small>
+      <strong id="profileDistance">0 M</strong>
+    </div>
+  </div>
+  <div class="history">
+    <h3>📋 최근 레이싱 기록</h3>
+    <div id="historyList">
+      <p style="color:#8fa2c5">아직 레이싱 기록이 없습니다. 첫 번째 레이스에 도전해 보세요!</p>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <button class="primary" onclick="startGame()">레이싱 하러 가기</button>
+  </div>
+</section>
+
+<footer>NEON RUSH © 2026 | FUTURE RACING EXPERIENCE</footer>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let running = false;
+let paused = false;
+let animationId = null;
+let score = 0;
+let distance = 0;
+let speed = 0;
+let maxSpeed = 0;
+let nitro = 100;
+let roadOffset = 0;
+let spawnTimer = 0;
+let enemies = [];
+let particles = [];
+let shake = 0;
+let crashFlash = 0;
+
+const lanes = [260,425,590];
+const player = { lane:1, x:425, y:400, width:58, height:100 };
+const keys = {};
+let records = JSON.parse(localStorage.getItem('neonRushRecords') || '{"best":0,"plays":0,"distance":0,"history":[]}');
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id === 'profilePage') updateProfile();
+  if(id === 'resultPage') updateResult();
+}
+
+function startGame() {
+  showPage('gamePage');
+  running = false;
+  paused = false;
+  score = 0;
+  distance = 0;
+  speed = 0;
+  maxSpeed = 0;
+  nitro = 100;
+  roadOffset = 0;
+  spawnTimer = 0;
+  enemies = [];
+  particles = [];
+  player.lane = 1;
+  player.x = lanes[1];
+  document.getElementById('gameOverlay').style.display = 'flex';
+  document.getElementById('gameOverlay').innerHTML =
+    '<h2>READY?</h2><p>장애물을 피하고 최고 점수에 도전하세요!</p><button class="primary" onclick="beginRace()">RACE START</button>';
+  draw();
+}
+
+function beginRace() {
+  document.getElementById('gameOverlay').style.display = 'none';
+  running = true;
+  paused = false;
+  cancelAnimationFrame(animationId);
+  loop();
+}
+
+function moveCar(dir) {
+  if(!running || paused) return;
+  player.lane = Math.max(0, Math.min(2, player.lane + dir));
+}
+
+function useNitro() {
+  if(running && !paused && nitro > 0) {
+    nitro = Math.max(0, nitro - 30);
+    speed = Math.min(520, speed + 100);
+    score += 100;
+    for(let i=0;i<15;i++) {
+      particles.push({
+        x:player.x+(Math.random()-.5)*40,
+        y:player.y+70,
+        vx:(Math.random()-.5)*4,
+        vy:Math.random()*5+2,
+        life:35,
+        color:'#00eaff'
+      });
+    }
+  }
+}
+
+function togglePause() {
+  if(!running) return;
+  paused = !paused;
+  if(paused) {
+    document.getElementById('gameOverlay').style.display = 'flex';
+    document.getElementById('gameOverlay').innerHTML =
+      '<h2>PAUSED</h2><p>잠시 쉬어가세요.</p><button class="primary" onclick="togglePause()">계속하기</button>';
+  } else {
+    document.getElementById('gameOverlay').style.display = 'none';
+    loop();
+  }
+}
+
+document.addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()] = true;
+  if(e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') moveCar(-1);
+  if(e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') moveCar(1);
+  if(e.code === 'Space') { e.preventDefault(); useNitro(); }
+  if(e.key.toLowerCase() === 'p') togglePause();
+});
+document.addEventListener('keyup',e=>keys[e.key.toLowerCase()] = false);
+
+function drawCar(x,y,color,playerCar=false) {
+  ctx.save();
+  ctx.translate(x,y);
+  // 바퀴
+  ctx.fillStyle='#080a12';
+  ctx.fillRect(-34,-28,9,28);
+  ctx.fillRect(25,-28,9,28);
+  ctx.fillRect(-34,42,9,28);
+  ctx.fillRect(25,42,9,28);
+  // 차체
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.roundRect(-27,-48,54,105,12);
+  ctx.fill();
+  // 유리
+  ctx.fillStyle='#142d48';
+  ctx.beginPath();
+  ctx.roundRect(-20,-25,40,32,7);
+  ctx.fill();
+  ctx.fillStyle='#7beaff';
+  ctx.fillRect(-18,-21,36,4);
+  // 헤드라이트
+  ctx.fillStyle=playerCar?'#eaffff':'#ff4242';
+  ctx.shadowBlur=15;
+  ctx.shadowColor=ctx.fillStyle;
+  ctx.fillRect(-23,-45,12,6);
+  ctx.fillRect(11,-45,12,6);
+  ctx.shadowBlur=0;
+  // 중앙 라인
+  ctx.fillStyle='#ffffff55';
+  ctx.fillRect(-2,-40,4,75);
+  ctx.restore();
+}
+
+function drawRoad() {
+  const w=canvas.width,h=canvas.height;
+  const gradient=ctx.createLinearGradient(0,0,0,h);
+  gradient.addColorStop(0,'#171b2d');
+  gradient.addColorStop(1,'#303548');
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,0,w,h);
+
+  // 도시 배경
+  for(let i=0;i<18;i++) {
+    const x=i*55;
+    const bh=70+(i*37%130);
+    ctx.fillStyle=i%2?'#101b34':'#18213a';
+    ctx.fillRect(x,100-bh+((roadOffset*.3)%40),45,bh);
+    for(let j=0;j<4;j++) {
+      ctx.fillStyle='#00dfff66';
+      ctx.fillRect(x+8+j*9,110-bh+((roadOffset*.3)%40),3,5);
+    }
+  }
+
+  // 도로
+  ctx.fillStyle='#171923';
+  ctx.beginPath();
+  ctx.moveTo(150,0);
+  ctx.lineTo(700,0);
+  ctx.lineTo(790,h);
+  ctx.lineTo(60,h);
+  ctx.closePath();
+  ctx.fill();
+
+  // 도로 가장자리 네온
+  ctx.strokeStyle='#00eaff';
+  ctx.lineWidth=5;
+  ctx.shadowBlur=15;
+  ctx.shadowColor='#00eaff';
+  ctx.beginPath();
+  ctx.moveTo(150,0);ctx.lineTo(60,h);
+  ctx.moveTo(700,0);ctx.lineTo(790,h);
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // 차선
+  ctx.strokeStyle='#a4b2ca88';
+  ctx.lineWidth=4;
+  ctx.setLineDash([35,30]);
+  ctx.lineDashOffset=-roadOffset;
+  ctx.beginPath();
+  ctx.moveTo(333,0);ctx.lineTo(290,h);
+  ctx.moveTo(517,0);ctx.lineTo(560,h);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 길가 네온 조명
+  for(let y=(roadOffset%100)-100;y<h;y+=100) {
+    ctx.fillStyle='#ff287d';
+    ctx.fillRect(105,y,5,25);
+    ctx.fillRect(740,y,5,25);
+  }
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawRoad();
+  enemies.forEach(e=>drawCar(e.x,e.y,e.color));
+  drawCar(player.x,player.y,'#00dfff',true);
+  particles.forEach(p=>{
+    ctx.globalAlpha=Math.max(0,p.life/35);
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,Math.max(1,p.life/5),0,Math.PI*2);
+    ctx.fill();
+    ctx.globalAlpha=1;
+  });
+  if(crashFlash>0) {
+    ctx.fillStyle=`rgba(255,80,20,${crashFlash/25})`;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+}
+
+function spawnEnemy() {
+  const lane=Math.floor(Math.random()*3);
+  enemies.push({
+    x:lanes[lane],
+    y:-100,
+    lane,
+    color:['#ff287d','#ffc247','#8c68ff','#eeeeee'][Math.floor(Math.random()*4)]
+  });
+}
+
+function loop() {
+  if(!running || paused) return;
+  speed=Math.min(520,speed+0.7);
+  maxSpeed=Math.max(maxSpeed,speed);
+  const multiplier=speed/100;
+  roadOffset+=5+multiplier;
+  distance+=0.12*multiplier;
+  score+=Math.floor(multiplier);
+  nitro=Math.min(100,nitro+0.06);
+
+  player.x += (lanes[player.lane]-player.x)*0.2;
+
+  spawnTimer++;
+  if(spawnTimer>Math.max(22,75-multiplier*7)) {
+    spawnEnemy();
+    spawnTimer=0;
+  }
+
+  enemies.forEach(e=>e.y+=4+multiplier*1.3);
+  enemies=enemies.filter(e=>e.y<650);
+
+  for(const e of enemies) {
+    if(Math.abs(e.x-player.x)<48 && Math.abs(e.y-player.y)<80) {
+      crashGame();
+      return;
+    }
+  }
+
+  particles.forEach(p=>{
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.life--;
+  });
+  particles=particles.filter(p=>p.life>0);
+
+  if(crashFlash>0) crashFlash--;
+
+  document.getElementById('speed').textContent=Math.floor(speed);
+  document.getElementById('score').textContent=score;
+  document.getElementById('distance').textContent=Math.floor(distance);
+
+  draw();
+  animationId=requestAnimationFrame(loop);
+}
+
+function crashGame() {
+  running=false;
+  shake=20;
+  crashFlash=25;
+
+  for(let i=0;i<100;i++) {
+    const angle=Math.random()*Math.PI*2;
+    const power=Math.random()*12+2;
+    particles.push({
+      x:player.x,y:player.y,
+      vx:Math.cos(angle)*power,
+      vy:Math.sin(angle)*power,
+      life:Math.random()*35+15,
+      color:['#ff3c19','#ffb000','#fff36a','#ff287d'][Math.floor(Math.random()*4)]
+    });
+  }
+
+  const explosion=()=>{
+    draw();
+    if(particles.length>0) requestAnimationFrame(explosion);
+    else finishRace();
+  };
+  explosion();
+}
+
+function finishRace() {
+  records.plays++;
+  records.distance+=Math.floor(distance);
+  if(score>records.best) records.best=score;
+  records.history.unshift({
+    score,
+    distance:Math.floor(distance),
+    speed:Math.floor(maxSpeed),
+    date:new Date().toLocaleDateString('ko-KR')
+  });
+  records.history=records.history.slice(0,8);
+  localStorage.setItem('neonRushRecords',JSON.stringify(records));
+
+  document.getElementById('gameOverlay').style.display='flex';
+  document.getElementById('gameOverlay').innerHTML=
+    '<h2 style="color:#ff287d">💥 CRASH!</h2><p>충돌했습니다!<br>이번 레이스 점수: '+score+'</p><button class="primary" onclick="showPage(\'resultPage\')">결과 확인하기</button>';
+}
+
+function updateResult() {
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalDistance').textContent=Math.floor(distance)+' M';
+  document.getElementById('finalSpeed').textContent=Math.floor(maxSpeed)+' KM/H';
+  document.getElementById('finalPlays').textContent=records.plays;
+  document.getElementById('finalBest').textContent=records.best;
+}
+
+function updateProfile() {
+  document.getElementById('profileBest').textContent=records.best;
+  document.getElementById('profilePlays').textContent=records.plays;
+  document.getElementById('profileDistance').textContent=records.distance+' M';
+
+  const list=document.getElementById('historyList');
+  if(!records.history.length) {
+    list.innerHTML='<p style="color:#8fa2c5">아직 레이싱 기록이 없습니다.</p>';
+    return;
+  }
+  list.innerHTML=records.history.map((r,i)=>`
+    <div class="history-row">
+      <span>${i+1}. ${r.date}</span>
+      <span>${r.score}점 · ${r.distance}m</span>
+    </div>
+  `).join('');
+}
+
+function updateResult() {
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalDistance').textContent=Math.floor(distance)+' M';
+  document.getElementById('finalSpeed').textContent=Math.floor(maxSpeed)+' KM/H';
+  document.getElementById('finalPlays').textContent=records.plays;
+  document.getElementById('finalBest').textContent=records.best;
+}
+
+draw();
+</script>
+</body>
+</html>
